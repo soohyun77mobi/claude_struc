@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Commands Reference</title>
+  <meta name="description" content="Claude Code 주요 명령어와 활용 팁을 한눈에 보는 레퍼런스 페이지">
+  <style>
+    :root {
+      --gap: 10px;
+      --font-sans: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --font-mono: "SFMono-Regular", "JetBrains Mono", "Menlo", monospace;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f6f7f8;
+      --color-background-info: #e8f2ff;
+      --color-background-success: #e9f8ef;
+      --color-background-warning: #fff4df;
+      --color-text-primary: #121417;
+      --color-text-secondary: #4e5968;
+      --color-text-tertiary: #8b95a1;
+      --color-text-info: #2563eb;
+      --color-text-success: #0f8a43;
+      --color-text-warning: #b26a00;
+      --color-border-info: #93c5fd;
+      --color-border-secondary: #cdd3da;
+      --color-border-tertiary: #e5e8eb;
+      --border-radius-md: 14px;
+      --border-radius-lg: 20px;
+      --shadow-card: 0 18px 40px rgba(18, 20, 23, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--color-text-primary);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+        linear-gradient(180deg, #fcfdff 0%, #f4f7fb 100%);
+      min-height: 100vh;
+      padding: 48px 20px 80px;
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.1);
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: var(--color-text-secondary);
+      font-size: 16px;
+      line-height: 1.75;
+    }
+
+    .app-shell {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(229, 232, 235, 0.9);
+      border-radius: 28px;
+      box-shadow: var(--shadow-card);
+      padding: 28px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-note {
+      color: var(--color-text-tertiary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .copy-status {
+      min-height: 20px;
+      color: #1d4ed8;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 0 12px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 16px; }
+    .tab { padding: 6px 14px; border-radius: 99px; font-size: 13px; cursor: pointer; border: 0.5px solid var(--color-border-secondary); color: var(--color-text-secondary); background: transparent; transition: all .15s; }
+    .tab.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--gap); }
+
+    .cmd-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; cursor: pointer; border: 0.5px solid var(--color-border-tertiary); transition: transform .15s, border-color .15s, background .15s; }
+    .cmd-card:hover { border-color: var(--color-border-secondary); background: var(--color-background-primary); transform: translateY(-1px); }
+
+    .cmd-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-mono); margin-bottom: 4px; }
+    .cmd-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+
+    .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; margin-bottom: 5px; font-weight: 500; }
+    .badge-blue { background: var(--color-background-info); color: var(--color-text-info); }
+    .badge-green { background: var(--color-background-success); color: var(--color-text-success); }
+    .badge-amber { background: var(--color-background-warning); color: var(--color-text-warning); }
+    .badge-pink { background: #FBEAF0; color: #993556; }
+
+    .tip-box { background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 14px 16px; border-left: 3px solid var(--color-border-info); margin-top: 16px; }
+    .tip-title { font-size: 13px; font-weight: 500; color: var(--color-text-info); margin-bottom: 6px; }
+    .tip-content { font-size: 13px; color: var(--color-text-secondary); line-height: 1.7; }
+    .tip-content code { font-family: var(--font-mono); background: var(--color-background-primary); padding: 1px 5px; border-radius: 4px; font-size: 12px; color: var(--color-text-primary); }
+
+    .section-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: .05em; margin: 16px 0 8px; }
+
+    @media (max-width: 720px) {
+      body { padding: 24px 14px 56px; }
+      .app-shell { padding: 18px; border-radius: 22px; }
+      .toolbar { flex-direction: column; align-items: flex-start; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">Reference</div>
+      <h1>Claude Code Commands Reference</h1>
+      <p>Claude Code에서 자주 쓰는 명령어를 빠르게 훑어볼 수 있는 정적 레퍼런스입니다. 카드 클릭 시 해당 질문 문구가 클립보드에 복사되므로, 바로 Claude Code에 붙여 넣어 사용할 수 있습니다.</p>
+    </section>
+
+    <section class="app-shell">
+      <div class="toolbar">
+        <div class="toolbar-note">GitHub Pages에 바로 올릴 수 있는 단일 정적 페이지입니다.</div>
+        <div id="copy-status" class="copy-status" aria-live="polite"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('session', this)">세션 관리</button>
+        <button class="tab" onclick="switchTab('config', this)">설정</button>
+        <button class="tab" onclick="switchTab('tools', this)">도구/메모리</button>
+        <button class="tab" onclick="switchTab('special', this)">고급 기능</button>
+        <button class="tab" onclick="switchTab('custom', this)">커스텀 커맨드</button>
+        <button class="tab" onclick="switchTab('tips', this)">활용 팁</button>
+      </div>
+
+      <div id="panel-session" class="panel active">
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('/clear 명령어 사용법과 언제 써야 하는지 알려줘')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/clear</div>
+            <div class="cmd-desc">대화 기록 전체 삭제. 새 작업 시작 전 컨텍스트 초기화</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/compact 명령어 언제 어떻게 쓰나요?')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/compact [focus]</div>
+            <div class="cmd-desc">오래된 대화를 요약해 컨텍스트 압축. focus 인자로 보존할 주제 지정</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/resume 명령어로 이전 세션 이어받는 방법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/resume</div>
+            <div class="cmd-desc">이전 세션 선택 후 이어서 작업. 세션 목록 인터랙티브 표시</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/rename 명령어 사용법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/rename [name]</div>
+            <div class="cmd-desc">현재 세션 이름 지정. 나중에 /resume으로 찾기 쉽게</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/branch 명령어로 대화 분기하는 방법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/branch [name]</div>
+            <div class="cmd-desc">현재 대화를 브랜치. 다른 방향 시도 후 원래로 돌아올 수 있음 (/fork 별칭)</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/cost 명령어로 토큰 비용 확인하는 방법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/cost</div>
+            <div class="cmd-desc">현재 세션의 토큰 사용량과 비용 통계 확인</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/context 명령어 활용 방법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/context</div>
+            <div class="cmd-desc">컨텍스트 사용량 그리드로 시각화. 최적화 힌트 제공</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/diff 명령어 사용법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/diff</div>
+            <div class="cmd-desc">인터랙티브 diff 뷰어. 파일 변경 내용 확인</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/copy 명령어 사용법')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/copy</div>
+            <div class="cmd-desc">마지막 Claude 응답을 클립보드로 복사</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/export 명령어로 대화 내보내기')">
+            <div class="badge badge-blue">세션</div>
+            <div class="cmd-name">/export</div>
+            <div class="cmd-desc">현재 대화를 파일로 내보내기</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-config" class="panel">
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('/config 설정 UI 사용법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/config</div>
+            <div class="cmd-desc">설정 탭 UI 열기. 모든 옵션을 그래픽으로 확인·변경</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/model 명령어로 Claude 모델 바꾸는 방법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/model [model]</div>
+            <div class="cmd-desc">세션 중 모델 전환. opus / sonnet / haiku 선택</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/effort 명령어로 응답 품질 조절하는 방법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/effort [level]</div>
+            <div class="cmd-desc">노력 수준 설정: low·med·high·max·auto. 토큰-품질 트레이드오프</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/permissions 명령어 활용법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/permissions</div>
+            <div class="cmd-desc">도구 권한 확인·수정. 허용/거부 규칙 관리</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/vim 모드 활성화하는 방법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/vim</div>
+            <div class="cmd-desc">Vim 키 바인딩 토글. 터미널 편집 경험 향상</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/theme 색상 테마 변경 방법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/theme</div>
+            <div class="cmd-desc">프롬프트 바 색상 테마 변경</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/fast 모드와 일반 모드 차이')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/fast [on|off]</div>
+            <div class="cmd-desc">빠른 모드 토글. 속도 우선 응답으로 전환</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/keybindings 단축키 커스터마이징 방법')">
+            <div class="badge badge-green">설정</div>
+            <div class="cmd-name">/keybindings</div>
+            <div class="cmd-desc">키보드 단축키 커스터마이징</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-tools" class="panel">
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('/init으로 CLAUDE.md 자동 생성하는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/init</div>
+            <div class="cmd-desc">현재 프로젝트 분석 후 CLAUDE.md 자동 생성. 첫 셋업에 필수</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/memory 명령어로 CLAUDE.md 편집하는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/memory</div>
+            <div class="cmd-desc">CLAUDE.md 파일 편집 인터페이스 열기</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/mcp 명령어로 MCP 서버 관리하는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/mcp</div>
+            <div class="cmd-desc">MCP 서버 인터랙티브 UI. 추가·제거·상태 확인</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/hooks 명령어 활용법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/hooks</div>
+            <div class="cmd-desc">Hook 설정 관리. 도구 사용 전후 자동 실행 커맨드</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/skills 명령어로 스킬 목록 보는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/skills</div>
+            <div class="cmd-desc">사용 가능한 스킬 목록 확인. 자동 호출 조건 포함</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/agents 명령어로 서브에이전트 관리하는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/agents</div>
+            <div class="cmd-desc">서브에이전트 목록 관리. 전문화된 Claude 인스턴스</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/add-dir 명령어로 작업 디렉토리 추가하는 방법')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/add-dir &lt;path&gt;</div>
+            <div class="cmd-desc">추가 작업 디렉토리 등록. 멀티 레포 작업에 유용</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/doctor 명령어로 Claude Code 진단하기')">
+            <div class="badge badge-amber">도구</div>
+            <div class="cmd-name">/doctor</div>
+            <div class="cmd-desc">Claude Code 설치 상태 진단. 문제 원인 파악</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-special" class="panel">
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('/btw 명령어로 컨텍스트 소모 없이 질문하는 방법')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/btw &lt;question&gt;</div>
+            <div class="cmd-desc">컨텍스트 소모 없는 사이드 질문. 토큰 절약에 효과적</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/plan 명령어로 읽기 전용 계획 모드 사용하기')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/plan [desc]</div>
+            <div class="cmd-desc">읽기 전용 계획 모드. 실행 전 검토 단계에 사용</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/loop 명령어로 반복 작업 스케줄링하기')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/loop [interval]</div>
+            <div class="cmd-desc">반복 스케줄 작업. 예: /loop 5m "테스트 실행"</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/voice 명령어 음성 입력 사용법')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/voice</div>
+            <div class="cmd-desc">20개 언어 음성 입력. 스페이스바로 녹음 시작/종료</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/pr-comments 명령어로 GitHub PR 리뷰하기')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/pr-comments [PR]</div>
+            <div class="cmd-desc">GitHub PR 코멘트 가져오기. 코드 리뷰 워크플로</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/security-review 명령어 활용법')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/security-review</div>
+            <div class="cmd-desc">변경 코드 보안 분석. 취약점 탐지 자동화</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/insights 명령어로 세션 분석 리포트 보는 방법')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/insights</div>
+            <div class="cmd-desc">세션 사용 패턴 분석 리포트. 생산성 현황 파악</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/schedule 명령어로 클라우드 예약 작업 설정하기')">
+            <div class="badge badge-pink">고급</div>
+            <div class="cmd-name">/schedule</div>
+            <div class="cmd-desc">클라우드 예약 작업 관리. 백그라운드 자동화</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-custom" class="panel">
+        <div class="section-label">커스텀 커맨드 구조</div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary);line-height:1.8;border:0.5px solid var(--color-border-tertiary)">
+          <span style="color:var(--color-text-tertiary)"># 파일 위치</span><br>
+          ~/.claude/commands/<span style="color:var(--color-text-primary);font-weight:500">my-command.md</span> <span style="color:var(--color-text-tertiary)"># 전역</span><br>
+          .claude/commands/<span style="color:var(--color-text-primary);font-weight:500">my-command.md</span> <span style="color:var(--color-text-tertiary)"># 프로젝트</span><br><br>
+          <span style="color:var(--color-text-tertiary)"># 파일 내용 예시</span><br>
+          <span style="color:#3B8BD4">---</span><br>
+          <span style="color:#3B8BD4">allowed-tools:</span> Read, Bash<br>
+          <span style="color:#3B8BD4">description:</span> 보안 취약점 스캔<br>
+          <span style="color:#3B8BD4">---</span><br><br>
+          $ARGUMENTS 파일/디렉토리를 분석해서<br>
+          OWASP Top 10 취약점을 찾아줘.<br>
+          !`git diff HEAD~1` <span style="color:var(--color-text-tertiary)"># 동적 컨텍스트</span>
+        </div>
+
+        <div class="section-label">활용 예시 커맨드</div>
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('/code-review 커스텀 커맨드 만드는 방법 알려줘')">
+            <div class="badge badge-blue">예시</div>
+            <div class="cmd-name">/code-review</div>
+            <div class="cmd-desc">git diff 자동 분석 후 품질·보안·성능 리뷰</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/new-feature 커스텀 커맨드 만드는 방법')">
+            <div class="badge badge-blue">예시</div>
+            <div class="cmd-name">/new-feature $ARGUMENTS</div>
+            <div class="cmd-desc">기능명 받아 구현 → 테스트 → PR 설명까지 자동화</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/check-links 커스텀 커맨드 만드는 방법')">
+            <div class="badge badge-blue">예시</div>
+            <div class="cmd-name">/check-links $ARGUMENTS</div>
+            <div class="cmd-desc">마크다운 파일 내 링크 전체 유효성 검사</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('/deploy-check 커스텀 커맨드 만드는 방법')">
+            <div class="badge badge-blue">예시</div>
+            <div class="cmd-name">/deploy-check</div>
+            <div class="cmd-desc">배포 전 테스트·린트·빌드 순차 실행 후 리포트</div>
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <div class="tip-title">Skills vs Commands 차이점</div>
+          <div class="tip-content">
+            <strong>커스텀 커맨드</strong>는 사용자가 명시적으로 <code>/command</code>를 입력해 실행합니다.<br>
+            <strong>Skills</strong>는 Claude가 자연어를 보고 자동 판단해 실행합니다. YAML의 <code>description</code>이 트리거 조건입니다.
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-tips" class="panel">
+        <div class="section-label">컨텍스트 관리 전략</div>
+        <div class="tip-box">
+          <div class="tip-title">컨텍스트가 95% 차면 자동 compact</div>
+          <div class="tip-content">
+            수동으로 관리하려면 <code>/compact "현재 작업 중인 인증 모듈에 집중"</code> 처럼 focus 인자를 주세요.<br>
+            <code>CLAUDE.md</code>는 compact 후에도 살아남으니 중요 정보는 여기에 저장하세요.<br>
+            <code>/btw</code>는 별도 컨텍스트를 쓰므로 단순 질문엔 이 명령어가 토큰 절약에 효과적입니다.
+          </div>
+        </div>
+
+        <div class="section-label">작업 효율화 조합</div>
+        <div class="grid">
+          <div class="cmd-card" onclick="sendPrompt('Claude Code에서 plan 모드와 auto-accept 모드를 조합해서 사용하는 방법')">
+            <div class="badge badge-green">팁</div>
+            <div class="cmd-name">Plan → 실행 흐름</div>
+            <div class="cmd-desc">Shift+Tab으로 Plan 모드 → 검토 후 Auto-accept로 전환. 안전한 대규모 변경에 적합</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('Claude Code에서 /rename과 /resume을 활용한 멀티 세션 관리 방법')">
+            <div class="badge badge-green">팁</div>
+            <div class="cmd-name">세션 네이밍 습관</div>
+            <div class="cmd-desc">/rename으로 세션에 이름 붙이면 /resume에서 빠르게 복귀. 기능별 세션 분리 권장</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('Claude Code에서 /effort low와 high를 언제 구분해서 쓰는지 알려줘')">
+            <div class="badge badge-green">팁</div>
+            <div class="cmd-name">effort 수준 조절</div>
+            <div class="cmd-desc">반복 작업엔 /effort low, 아키텍처 결정엔 /effort max. 비용-품질 균형</div>
+          </div>
+          <div class="cmd-card" onclick="sendPrompt('Claude Code에서 /loop 명령어로 CI 대신 테스트를 자동 반복하는 방법')">
+            <div class="badge badge-green">팁</div>
+            <div class="cmd-name">/loop 자동화</div>
+            <div class="cmd-desc">/loop 으로 주기적 모니터링 설정. 빌드 감시, 로그 확인에 활용</div>
+          </div>
+        </div>
+
+        <div class="section-label">키보드 단축키 핵심</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)">
+            <code style="font-family:var(--font-mono);background:var(--color-background-primary);padding:2px 6px;border-radius:4px;font-size:12px">Esc Esc</code>
+            <span style="color:var(--color-text-secondary)">이전 응답 되돌리기 (Undo)</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)">
+            <code style="font-family:var(--font-mono);background:var(--color-background-primary);padding:2px 6px;border-radius:4px;font-size:12px">Ctrl+B</code>
+            <span style="color:var(--color-text-secondary)">작업 백그라운드로 보내기</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)">
+            <code style="font-family:var(--font-mono);background:var(--color-background-primary);padding:2px 6px;border-radius:4px;font-size:12px">Alt+T</code>
+            <span style="color:var(--color-text-secondary)">Extended thinking 토글</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)">
+            <code style="font-family:var(--font-mono);background:var(--color-background-primary);padding:2px 6px;border-radius:4px;font-size:12px">Shift+Tab</code>
+            <span style="color:var(--color-text-secondary)">권한 모드 순환 (Plan/Auto/Normal)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let statusTimer;
+
+    function switchTab(id, button) {
+      document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+      button.classList.add("active");
+      document.getElementById("panel-" + id).classList.add("active");
+    }
+
+    async function sendPrompt(prompt) {
+      const statusEl = document.getElementById("copy-status");
+
+      try {
+        await navigator.clipboard.writeText(prompt);
+        statusEl.textContent = "클립보드에 복사됨: " + prompt;
+      } catch (error) {
+        statusEl.textContent = "복사 실패. 아래 문구를 직접 복사하세요: " + prompt;
+      }
+
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        statusEl.textContent = "";
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
